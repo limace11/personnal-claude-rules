@@ -32,58 +32,69 @@ Final output: A single file `FEATURE-PLAN-$FEATURENAME$.md` containing a complet
 
 ```
 1. Initialize → TodoWrite tracking
-2. Clarify → Ask user for missing requirements
-3. Explore → Launch parallel Task agents
+2. Self-Question → Identify what you need to understand
+3. Explore → Launch parallel Task agents to answer your own questions
 4. Read patterns → Study similar implementations (CLAUDE.md rule)
-5. Plan → Write comprehensive FEATURE-PLAN.md
-6. Review → Self-review for gaps
-7. Present → Show summary + ask for approval
+5. Clarify → Ask user ONLY for remaining unclear points
+6. Contextualize → Integrate user answers with exploration findings
+7. Plan → Write comprehensive FEATURE-PLAN.md
+8. Review → Self-review for gaps
+9. Present → Show summary + ask for approval
 ```
 
 ---
 
-## ✅ Step 1: Initialize & Clarify
+## ✅ Step 1: Initialize & Self-Question
 
 ### 1.1 Create Todo Tracking
 
 Use **TodoWrite** to track the planning workflow:
 
 ```markdown
-- [ ] Clarify requirements with user
-- [ ] Explore repository structure
+- [ ] Self-question: Identify what needs to be understood
+- [ ] Explore repository structure and find answers
 - [ ] Identify conventions and patterns
 - [ ] Research risks and constraints
+- [ ] Clarify remaining questions with user
+- [ ] Contextualize user answers with exploration findings
 - [ ] Write FEATURE-PLAN.md
 - [ ] Self-review plan
 - [ ] Present to user
 ```
 
-### 1.2 Understand Requirements
+### 1.2 Self-Questioning Phase
 
-Before exploring, ensure you understand:
+**Before exploring or asking the user anything**, identify what you need to understand:
 
 - **What** is the feature? (clear description)
 - **Why** is it needed? (user problem, business value)
 - **Who** will use it? (end users, admins, developers)
 - **Where** should it live? (which module/page/component)
 - **Constraints?** (performance, security, compatibility)
+- **Similar features?** (what patterns already exist in the codebase?)
 
-**If anything is unclear → ASK THE USER before continuing.**
+**Write down your questions internally, then use exploration to answer them FIRST.**
 
-Example clarifying questions:
+Example internal questions to answer via exploration:
 
 ```markdown
-To create a comprehensive plan, I need to clarify:
+Questions I need to answer:
 
-1. Should this feature be available to all users or specific roles?
-2. Do you have a preference for UI/UX approach?
-3. Are there performance requirements (load time, data volume)?
-4. Should this be behind a feature flag for gradual rollout?
+1. Does a similar feature already exist? How is it implemented?
+2. What patterns does this codebase use for [forms/API/data access]?
+3. Where should this code live based on existing structure?
+4. Are there existing components I can reuse?
+5. What authentication/authorization patterns are used?
+6. What database models are related to this domain?
 ```
+
+**DO NOT ask the user these questions yet - explore the codebase first!**
 
 ---
 
 ## ✅ Step 2: Explore with Parallel Agents
+
+**Goal: Answer your own questions from Step 1 by exploring the codebase.**
 
 ### 2.1 As Per CLAUDE.md
 
@@ -91,11 +102,11 @@ To create a comprehensive plan, I need to clarify:
 
 > "BEFORE editing any files, you MUST Read at least 3 files that will help you understand how to make a coherent and consistent implementation."
 
-This applies to planning too! Read similar implementations first.
+This applies to planning too! Read similar implementations first to answer your questions.
 
 ### 2.2 Launch Parallel Exploration
 
-Use **Task tool** with multiple agents in parallel (send them in ONE message):
+Use **Task tool** with multiple agents in parallel (send them in ONE message) to **answer your internal questions**:
 
 **Task 1: Repository Structure Explorer**
 
@@ -154,24 +165,34 @@ Return a summary of:
 - Potential conflicts or breaking changes"
 ```
 
-### 2.3 Optional: Web Research
+### 2.3 Web Research (When Uncertain)
 
-**Only if needed** (framework-specific questions, library APIs):
+**If you're not 100% confident about the best approach**, search the web for:
+
+- Framework-specific best practices (Next.js, React patterns)
+- Library APIs and official documentation
+- Industry-standard solutions for the problem domain
+- Security best practices for the feature type
+
+**🚨 IMPORTANT: When in doubt, research first!** It's better to spend time researching the right solution than to plan an suboptimal implementation.
 
 ```markdown
 subagent_type: "general-purpose"
-description: "Research Next.js patterns"
-prompt: "Use WebSearch to find official documentation on:
+description: "Research best practices for [feature]"
+prompt: "Use WebSearch to find:
 
-- [Specific Next.js/React pattern needed]
-- Best practices for [specific requirement]
+1. Official documentation on [specific technology/pattern]
+2. Best practices and common pitfalls for [feature type]
+3. Security considerations for [domain]
+4. Performance optimization strategies
 
-Return only official sources with:
+Return only trustworthy sources (official docs, reputable tech blogs) with:
 
 - Source title
 - URL
 - Key insight (1-2 sentences)
-- How it applies to our feature"
+- How it applies to our feature
+- Any warnings or gotchas mentioned"
 ```
 
 ### 2.4 Direct Investigation
@@ -205,7 +226,77 @@ After agents report back, **read at least 3 similar files** (CLAUDE.md rule):
 
 ---
 
-## ✅ Step 4: Write FEATURE-PLAN.md
+## ✅ Step 4: Clarify with User (Only Remaining Questions)
+
+Now that you've explored the codebase and researched best practices, you should have answers to most of your initial questions.
+
+### 4.1 Summarize What You Learned
+
+Before asking questions, tell the user what you discovered:
+
+```markdown
+## 📊 What I Found During Exploration
+
+**Existing patterns discovered:**
+
+- [Pattern 1 found in codebase]
+- [Pattern 2 found in codebase]
+
+**Similar features analyzed:**
+
+- [Feature A] - uses [approach]
+- [Feature B] - uses [approach]
+
+**Technical decisions I can already make:**
+
+- [Decision 1] based on existing conventions
+- [Decision 2] based on similar implementation
+
+**Web research insights (if conducted):**
+
+- [Best practice 1] from [source]
+- [Best practice 2] from [source]
+```
+
+### 4.2 Ask Only What You Couldn't Find
+
+**Only ask the user about things you truly couldn't determine from exploration:**
+
+```markdown
+## ❓ Questions I Still Need Your Input On
+
+Based on my exploration, I still need clarification on:
+
+1. [Question that couldn't be answered by codebase exploration]
+2. [Business decision that requires user input]
+3. [UX preference that needs user decision]
+
+Note: I've already determined [X, Y, Z] from exploring the codebase.
+```
+
+### 4.3 Contextualize User Answers
+
+After receiving user answers:
+
+1. **Integrate** their answers with your exploration findings
+2. **Validate** that their answers align with existing patterns (if not, discuss)
+3. **Confirm** your understanding before proceeding to planning
+
+Example response after user answers:
+
+```markdown
+Thanks for clarifying! Let me confirm my understanding:
+
+- You want [X] - this aligns with the existing [pattern] I found
+- For [Y], I'll use [approach] based on [source]
+- The [Z] feature will follow the same structure as [similar feature]
+
+Does this match your expectations before I write the full plan?
+```
+
+---
+
+## ✅ Step 5: Write FEATURE-PLAN.md
 
 Use **Write tool** to create the comprehensive plan file.
 
@@ -671,7 +762,7 @@ From CLAUDE.md and exploration:
 
 ---
 
-## ✅ Step 5: Self-Review
+## ✅ Step 6: Self-Review
 
 Before presenting to user, review your plan for:
 
@@ -717,7 +808,7 @@ If you find gaps during review:
 
 ---
 
-## ✅ Step 6: Present to User
+## ✅ Step 7: Present to User
 
 Once FEATURE-PLAN-$FEATURENAME$.md is complete:
 
